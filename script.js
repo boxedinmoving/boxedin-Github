@@ -2,10 +2,9 @@
    boxedin — Client-side interactivity (static / GitHub Pages compatible)
    ========================================================================== */
 
-// Optional: paste a Formspree or Web3Forms endpoint URL here to receive form
-// submissions directly by email on GitHub Pages without a backend server.
-// Example: "https://formspree.io/f/yourFormId"
-const FORM_ENDPOINT = "";
+// FormSubmit AJAX endpoint — sends every submission directly to mhboxedin@gmail.com
+// (One-time activation: submit once from https://www.boxedin.ca/ and click "Activate Form" in Gmail)
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/mhboxedin@gmail.com";
 const BUSINESS_EMAIL = "mhboxedin@gmail.com";
 
 // Live quote calculator settings (update Custom pricing anytime)
@@ -450,14 +449,38 @@ document.addEventListener("DOMContentLoaded", () => {
       const isTwoTrips = !isCustomPackage && data.trips === "2 pickups & drop-offs";
       const hasExtraHaul = isCustomPackage ? extraTripsCount > 0 : isTwoTrips;
       const est = computeEstimate();
+      const tripsSummary = isCustomPackage
+        ? `${1 + extraTripsCount} total (${extraTripsCount} additional)`
+        : isTwoTrips
+        ? `2 pickups & drop-offs (+$${PRICING.extraTripFee})`
+        : "1 pickup & drop-off";
       const payload = {
-        ...data,
-        tripsSummary: isCustomPackage
-          ? `${1 + extraTripsCount} total (${extraTripsCount} additional)`
-          : isTwoTrips
-          ? `2 pickups & drop-offs (+$${PRICING.extraTripFee})`
-          : "1 pickup & drop-off",
-        estimatedTotal: est ? est.summaryText : "",
+        _subject: `boxedin Availability Request — ${data.dropoffDate || data.name}`,
+        _template: "table",
+        _replyto: data.email,
+        _captcha: "false",
+        Name: data.name,
+        Phone: data.phone,
+        Email: data.email,
+        Package: data.package,
+        ...(isCustomPackage
+          ? {
+              "Rental Days": String(data.customDays || 1),
+              "102L Totes": String(Number(data.customTotes || 0)),
+            }
+          : {}),
+        "Pickups & Drop-Offs": tripsSummary,
+        "Estimated Total": est ? est.summaryText : "",
+        "Preferred Drop-Off Date": data.dropoffDate,
+        ...(hasExtraHaul && data.secondTripDate
+          ? { "Extra Haul Date": data.secondTripDate }
+          : {}),
+        ...(hasExtraHaul && data.secondTripItems?.trim()
+          ? { "Extra Load Items": data.secondTripItems.trim() }
+          : {}),
+        "Pickup Address": data.pickupArea,
+        "Destination Address": data.destArea,
+        ...(data.notes?.trim() ? { Notes: data.notes.trim() } : {}),
       };
 
       if (FORM_ENDPOINT) {
@@ -476,17 +499,24 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             body: JSON.stringify(payload),
           });
-          if (!response.ok) throw new Error("Network error");
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || result.success === "false" || result.success === false) {
+            throw new Error(result.message || "Network error");
+          }
           if (successMessage) {
             successMessage.textContent =
               "Thanks! We will be reviewing your moving request and will email you shortly.";
           }
-        } catch {
+        } catch (err) {
+          const needsActivation = /activat/i.test(err?.message || "");
           if (successMessage) {
-            successMessage.textContent =
-              "We couldn't reach the online form right now. Please email us directly at " +
-              BUSINESS_EMAIL +
-              ".";
+            successMessage.textContent = needsActivation
+              ? "Almost ready! Check " +
+                BUSINESS_EMAIL +
+                " (including Spam) and click Activate Form once to turn on email alerts."
+              : "We couldn't reach the online form right now. Please email us directly at " +
+                BUSINESS_EMAIL +
+                ".";
           }
         } finally {
           if (submitBtn) {
