@@ -271,7 +271,7 @@ textarea {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 3.5rem;
+  gap: 2.25rem 3.5rem;
 }
 
 .eyebrow {
@@ -297,11 +297,29 @@ textarea {
   background-color: var(--accent);
 }
 
+.hero-title-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.hero-logo {
+  display: block;
+  width: clamp(260px, 46vw, 620px);
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 1;
+}
+
 .hero h1 {
-  font-size: clamp(3rem, 6vw, 4.75rem);
+  font-size: clamp(2.85rem, 5.2vw, 4.4rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0;
+  flex-shrink: 0;
 }
 
 .hero-lead {
