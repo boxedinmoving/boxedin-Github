@@ -14,7 +14,7 @@ Static website for **boxedin** (*You pack. We haul.*), ready to host for free on
 
 1. **Business email**: Already set to `mhboxedin@gmail.com` in `index.html` and `script.js`.
 2. **Pricing packages** (`index.html`):
-   - Currently set to **$349** / **$449** / **$549** (`+$75/day` extra days, `+$149` additional pickup & drop-off). Update in the `#pricing` section and matching `<select>` options in `#book` whenever needed.
+   - Currently set to **$349** / **$449** / **$549** (`+$79/day` extra days, `+$149` additional pickup & drop-off). Update in the `#pricing` section and matching `<select>` options in `#book` whenever needed.
 3. **Direct form submissions** (`script.js`):
    - Right now, the quote form generates a ready-to-send summary with an **Open in Email App** button and a **Copy Summary** button.
    - To receive submissions automatically without opening the customer's email app, create a free form at [Formspree](https://formspree.io/) (or Web3Forms) and paste the endpoint URL into `FORM_ENDPOINT` at the top of `script.js`.

@@ -339,7 +339,7 @@
               <li><strong>20</strong> reusable 102L lidded totes</li>
               <li>Up to <strong>4 days</strong> total rental</li>
               <li>Local haul within city limits</li>
-              <li>Padlock &amp; tie-down straps included</li>
+              <li>Padlock, dolly &amp; tie-down straps included</li>
             </ul>
             <button
               type="button"
@@ -402,8 +402,27 @@
           </article>
         </div>
 
+        <div class="custom-package-banner reveal">
+          <div class="custom-package-copy">
+            <span class="custom-package-tag">Build Your Own</span>
+            <h3>Need a custom package?</h3>
+            <p>
+              Pick your exact number of <strong>102L totes</strong>, how many <strong>days</strong>
+              you need, and any extra pickups &amp; drop-offs. Every package includes a padlock,
+              moving dolly &amp; tie-down straps.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline select-package"
+            data-package="Custom Package"
+          >
+            Build Custom Package
+          </button>
+        </div>
+
         <p class="pricing-note">
-          Each additional day is <strong>$75/day</strong>. Each additional pickup &amp; drop-off (for extra furniture or loads) is <strong>$149</strong>&mdash;select <strong>2 pickups &amp; drop-offs</strong> in the booking form below.
+          Each additional day is <strong>$79/day</strong>. Each additional pickup &amp; drop-off (for extra furniture or loads) is <strong>$149</strong>&mdash;select <strong>2 pickups &amp; drop-offs</strong> in the booking form below.
         </p>
       </div>
     </section>
@@ -455,12 +474,81 @@
                 <option value="Studio / 1-BR ($349)">Studio / 1-BR ($349 &mdash; 20 × 102L totes)</option>
                 <option value="2-BR Home ($449)">2-BR Home ($449 &mdash; 35 × 102L totes)</option>
                 <option value="3+ BR Home ($549)">3+ BR Home ($549 &mdash; 50 × 102L totes)</option>
-                <option value="Custom Quote">Custom / Not sure yet</option>
+                <option value="Custom Package">Custom Package &mdash; build your own</option>
               </select>
               <span class="field-error" data-error-for="package"></span>
             </div>
 
-            <fieldset class="field trip-fieldset">
+            <div class="custom-package-fields" id="custom-package-fields" hidden>
+              <p class="second-trip-heading">Build your custom package</p>
+
+              <div class="builder-grid">
+                <div class="builder-card">
+                  <label for="custom-days" class="builder-label">Rental days</label>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn" data-step-target="custom-days" data-step="-1" aria-label="Decrease rental days">&minus;</button>
+                    <input
+                      id="custom-days"
+                      name="customDays"
+                      type="number"
+                      min="1"
+                      max="30"
+                      value="1"
+                      class="stepper-input"
+                    />
+                    <button type="button" class="stepper-btn" data-step-target="custom-days" data-step="1" aria-label="Increase rental days">+</button>
+                  </div>
+                  <span class="builder-hint">$199 day 1 &middot; $79/day &middot; $39/day (6+)</span>
+                </div>
+
+                <div class="builder-card">
+                  <label for="custom-totes" class="builder-label">102L totes</label>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn" data-step-target="custom-totes" data-step="-5" aria-label="Decrease number of totes">&minus;</button>
+                    <input
+                      id="custom-totes"
+                      name="customTotes"
+                      type="number"
+                      min="0"
+                      max="80"
+                      step="5"
+                      value="25"
+                      class="stepper-input"
+                    />
+                    <button type="button" class="stepper-btn" data-step-target="custom-totes" data-step="5" aria-label="Increase number of totes">+</button>
+                  </div>
+                  <span class="builder-hint">$4/tote &middot; 0 = furniture only</span>
+                </div>
+
+                <div class="builder-card">
+                  <label for="custom-extra-trips" class="builder-label">Extra pickups &amp; drop-offs</label>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn" data-step-target="custom-extra-trips" data-step="-1" aria-label="Decrease additional pickups and drop-offs">&minus;</button>
+                    <input
+                      id="custom-extra-trips"
+                      name="customExtraTrips"
+                      type="number"
+                      min="0"
+                      max="5"
+                      value="0"
+                      class="stepper-input"
+                    />
+                    <button type="button" class="stepper-btn" data-step-target="custom-extra-trips" data-step="1" aria-label="Increase additional pickups and drop-offs">+</button>
+                  </div>
+                  <span class="builder-hint">+$149 each</span>
+                </div>
+              </div>
+
+              <div class="builder-summary" id="custom-builder-summary" aria-live="polite">
+                <strong>Your build:</strong> <span id="custom-summary-text">1 day &middot; 25 &times; 102L totes &middot; 1 total pickup &amp; drop-off</span>
+              </div>
+
+              <p class="second-trip-note">
+                Every package includes a <strong>padlock, moving dolly &amp; tie-down straps</strong>. We&rsquo;ll confirm your custom flat-rate quote before drop-off.
+              </p>
+            </div>
+
+            <fieldset class="field trip-fieldset" id="standard-trip-fieldset">
               <legend class="field-legend">Pickups &amp; drop-offs</legend>
               <div class="trip-options">
                 <label class="trip-option">
@@ -504,7 +592,7 @@
 
             <div class="form-row-2">
               <div class="field">
-                <label for="pickup-area">Pickup address or area</label>
+                <label for="pickup-area">Pickup address</label>
                 <input
                   id="pickup-area"
                   name="pickupArea"
@@ -515,7 +603,7 @@
                 <span class="field-error" data-error-for="pickupArea"></span>
               </div>
               <div class="field">
-                <label for="dest-area">Destination address or area</label>
+                <label for="dest-area">Destination address</label>
                 <input
                   id="dest-area"
                   name="destArea"
@@ -535,6 +623,15 @@
                 rows="3"
                 placeholder="Driveway access notes, extra totes, desired haul date, or questions..."
               ></textarea>
+            </div>
+
+            <div class="quote-estimate" id="quote-estimate" aria-live="polite" hidden>
+              <div class="quote-estimate-lines" id="quote-estimate-lines"></div>
+              <div class="quote-estimate-total">
+                <span id="quote-total-label">Estimated total</span>
+                <strong id="quote-total-value">$0</strong>
+              </div>
+              <p class="quote-estimate-note" id="quote-estimate-note"></p>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-btn">
@@ -605,8 +702,8 @@
                 We provide commercial-grade <strong>102L (approx. 27 gal) NSF-certified heavy-duty
                 totes</strong>. They&rsquo;re uniform in
                 size, stackable when loaded, nestable when empty, and weather-resistant with
-                snap-fit lids. You never have to assemble boxes, buy tape, worry about bottoms
-                falling out, or haul soggy cardboard to the curb after moving day.
+                snap-fit lids. You never have to assemble boxes, buy tape, or worry about bottoms
+                falling out.
               </p>
             </div>
           </div>
@@ -647,7 +744,7 @@
             <div class="faq-panel" hidden>
               <p>
                 No problem. Just let us know before your scheduled pickup window and we can extend
-                your rental for <strong>$75 per additional day</strong>, subject to trailer availability.
+                your rental for <strong>$79 per additional day</strong>, subject to trailer availability.
               </p>
             </div>
           </div>
