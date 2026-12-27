@@ -456,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : "1 pickup & drop-off";
       const payload = {
         _subject: `boxedin Availability Request — ${data.dropoffDate || data.name}`,
-        _template: "box",
+        _template: "table",
         _replyto: data.email,
         _captcha: "false",
         Name: data.name,
