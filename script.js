@@ -389,9 +389,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("booking-form");
   const successBox = document.getElementById("booking-success");
   const successMessage = document.getElementById("success-message");
-  const summaryEl = document.getElementById("request-summary");
-  const mailtoLink = document.getElementById("mailto-link");
-  const copyBtn = document.getElementById("copy-summary-btn");
   const newRequestBtn = document.getElementById("new-request-btn");
   const submitBtn = document.getElementById("submit-btn");
 
@@ -452,50 +449,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const extraTripsCount = isCustomPackage ? Number(data.customExtraTrips || 0) : 0;
       const isTwoTrips = !isCustomPackage && data.trips === "2 pickups & drop-offs";
       const hasExtraHaul = isCustomPackage ? extraTripsCount > 0 : isTwoTrips;
-      const tripsLine = isCustomPackage
-        ? extraTripsCount === 0
-          ? "Pickups & Drop-Offs: 1 total (0 additional)"
-          : `Pickups & Drop-Offs: ${1 + extraTripsCount} total (${extraTripsCount} additional, +$${extraTripsCount * 149})`
-        : `Trips: ${isTwoTrips ? "2 pickups & drop-offs (+$149)" : "1 pickup & drop-off"}`;
-
       const est = computeEstimate();
-      const summary = [
-        "boxedin — Drop-Off Quote Request",
-        "--------------------------------",
-        `Name: ${data.name}`,
-        `Phone: ${data.phone}`,
-        `Email: ${data.email}`,
-        `Package: ${data.package}`,
-        isCustomPackage
-          ? `Rental Days: ${data.customDays || 1}`
-          : null,
-        isCustomPackage
-          ? `Totes: ${Number(data.customTotes || 0)} × 102L totes`
-          : null,
-        tripsLine,
-        est ? `Estimated Total: ${est.summaryText}` : null,
-        `Preferred Drop-Off: ${data.dropoffDate}`,
-        hasExtraHaul && data.secondTripDate
-          ? `Extra Haul Date: ${data.secondTripDate}`
-          : null,
-        hasExtraHaul && data.secondTripItems?.trim()
-          ? `Extra Load Items: ${data.secondTripItems.trim()}`
-          : null,
-        `Pickup Address: ${data.pickupArea}`,
-        `Destination Address: ${data.destArea}`,
-        data.notes?.trim() ? `Notes: ${data.notes.trim()}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      const subject = encodeURIComponent(`boxedin Quote Request — ${data.dropoffDate}`);
-      const body = encodeURIComponent(summary);
-
-      if (summaryEl) summaryEl.textContent = summary;
-      if (mailtoLink) mailtoLink.href = `mailto:${BUSINESS_EMAIL}?subject=${subject}&body=${body}`;
+      const payload = {
+        ...data,
+        tripsSummary: isCustomPackage
+          ? `${1 + extraTripsCount} total (${extraTripsCount} additional)`
+          : isTwoTrips
+          ? `2 pickups & drop-offs (+$${PRICING.extraTripFee})`
+          : "1 pickup & drop-off",
+        estimatedTotal: est ? est.summaryText : "",
+      };
 
       if (FORM_ENDPOINT) {
-        const originalText = submitBtn?.textContent || "Request Drop-Off Quote";
+        const originalText = submitBtn?.textContent || "Submit & Check Availability";
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.textContent = "Sending...";
@@ -508,20 +474,20 @@ document.addEventListener("DOMContentLoaded", () => {
               Accept: "application/json",
               "Content-Type": "application/json",
             },
-            body: JSON.stringify(data),
+            body: JSON.stringify(payload),
           });
           if (!response.ok) throw new Error("Network error");
           if (successMessage) {
             successMessage.textContent =
-              "Thanks! Your request has been sent. We'll reach out soon to confirm your drop-off window.";
+              "Thanks! We will be reviewing your moving request and will email you shortly.";
           }
-          if (mailtoLink) mailtoLink.hidden = true;
         } catch {
           if (successMessage) {
             successMessage.textContent =
-              "We couldn't reach the online form right now. Use the button below to email us your summary directly.";
+              "We couldn't reach the online form right now. Please email us directly at " +
+              BUSINESS_EMAIL +
+              ".";
           }
-          if (mailtoLink) mailtoLink.hidden = false;
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
@@ -531,28 +497,12 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         if (successMessage) {
           successMessage.textContent =
-            "Thanks! Review your moving request summary below, then send it via email or copy it to reach out.";
+            "Thanks! We will be reviewing your moving request and will email you shortly.";
         }
-        if (mailtoLink) mailtoLink.hidden = false;
       }
 
       form.hidden = true;
       if (successBox) successBox.hidden = false;
-    });
-  }
-
-  if (copyBtn && summaryEl) {
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(summaryEl.textContent || "");
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => {
-          copyBtn.textContent = prev;
-        }, 1800);
-      } catch {
-        copyBtn.textContent = "Select & Copy Above";
-      }
     });
   }
 
