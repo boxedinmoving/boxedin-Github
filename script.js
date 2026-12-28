@@ -23,7 +23,16 @@ const PRICING = {
     basePrice: 199, // 1 rental day (trailer drop-off + 1 pickup & drop-off)
     includedDays: 1,
     pricePerTote: 4, // $4 per 102L reusable tote
+    bulkToteThreshold: 60, // 60 or more bins unlocks the $3 rate
+    bulkTotePrice: 3,
+    binIncludedDays: 10,
+    binExtraDayPercent: 0.10, // +10% of bin total per day beyond 10 days
   },
+};
+
+const formatMoney = (amount) => {
+  const rounded = Math.round(amount * 100) / 100;
+  return Number.isInteger(rounded) ? `$${rounded}` : `$${rounded.toFixed(2)}`;
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -73,11 +82,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // Package quick-select buttons & custom package builder
   const packageSelect = document.getElementById("package");
   const customPackageFields = document.getElementById("custom-package-fields");
+  const builderHeading = document.getElementById("builder-heading");
+  const builderGrid = document.getElementById("builder-grid");
+  const builderCardTotes = document.getElementById("builder-card-totes");
+  const builderCardExtraTrips = document.getElementById("builder-card-extra-trips");
+  const builderDaysHint = document.getElementById("builder-days-hint");
+  const builderTotesHint = document.getElementById("builder-totes-hint");
+  const builderNote = document.getElementById("builder-note");
   const standardTripFieldset = document.getElementById("standard-trip-fieldset");
   const customDaysInput = document.getElementById("custom-days");
   const customTotesInput = document.getElementById("custom-totes");
   const customExtraTripsInput = document.getElementById("custom-extra-trips");
   const customSummaryText = document.getElementById("custom-summary-text");
+
+  const isBuilderMode = (pkg) =>
+    pkg === "Custom Package" ||
+    pkg === "Tote Rental Only" ||
+    pkg === "Trailer Rental Only";
   const quoteEstimate = document.getElementById("quote-estimate");
   const quoteEstimateLines = document.getElementById("quote-estimate-lines");
   const quoteTotalLabel = document.getElementById("quote-total-label");
@@ -106,15 +127,65 @@ document.addEventListener("DOMContentLoaded", () => {
     const pkg = packageSelect?.value || "";
     if (!pkg) return null;
 
-    if (pkg === "Custom Package") {
+    if (pkg === "Tote Rental Only") {
       const days = clampInput(customDaysInput, 1);
       const totes = clampInput(customTotesInput, 25);
+      const regularRate = PRICING.custom.pricePerTote ?? 4;
+      const qualifiesBulk = totes >= PRICING.custom.bulkToteThreshold;
+      const regularTotal = totes * regularRate;
+      const binSubtotal = qualifiesBulk ? totes * PRICING.custom.bulkTotePrice : regularTotal;
+      const savings = regularTotal - binSubtotal;
+      const extraBinDays = Math.max(0, days - PRICING.custom.binIncludedDays);
+      const perExtraDayFee = binSubtotal * PRICING.custom.binExtraDayPercent;
+      const extraDaysCost = extraBinDays * perExtraDayFee;
+      const total = binSubtotal + extraDaysCost;
+      const lines = [
+        {
+          label: `${totes} × 102L reusable totes ($${regularRate}/tote)`,
+          value: formatMoney(regularTotal),
+        },
+      ];
+      if (qualifiesBulk) {
+        lines.push({
+          label: `Bulk discount (60+ totes @ $${PRICING.custom.bulkTotePrice}/tote)`,
+          value: `-${formatMoney(savings)}`,
+          isDiscount: true,
+        });
+      }
+      lines.push({
+        label: "Requested duration",
+        value: `${days} ${days === 1 ? "day" : "days"}`,
+      });
+      if (extraBinDays > 0) {
+        lines.push({
+          label: `Extended days (${extraBinDays} × 10% = ${formatMoney(perExtraDayFee)}/day)`,
+          value: `+${formatMoney(extraDaysCost)}`,
+        });
+      }
+      return {
+        lines,
+        totalLabel: "Estimated tote total",
+        totalText: formatMoney(total),
+        summaryText: `${formatMoney(total)} (${totes} × 102L totes${qualifiesBulk ? ` @ $${PRICING.custom.bulkTotePrice}/tote` : ""}, ${days} ${days === 1 ? "day" : "days"}${extraBinDays > 0 ? `; includes +${formatMoney(extraDaysCost)} for ${extraBinDays} extra day${extraBinDays === 1 ? "" : "s"}` : ""})`,
+        note: "Totes only — no trailer included. Up to 10 days included; +10% per additional day after 10 days.",
+      };
+    }
+
+    if (pkg === "Custom Package" || pkg === "Trailer Rental Only") {
+      const isTrailerOnly = pkg === "Trailer Rental Only";
+      const days = clampInput(customDaysInput, 1);
+      const totes = isTrailerOnly ? 0 : clampInput(customTotesInput, 25);
       const extraTrips = clampInput(customExtraTripsInput, 0);
       const extraTripCost = extraTrips * PRICING.extraTripFee;
       const lines = [
         { label: `Rental duration`, value: `${days} ${days === 1 ? "day" : "days"}` },
-        { label: `102L reusable totes`, value: totes === 0 ? "0 (furniture only)" : `${totes} totes` },
       ];
+      if (!isTrailerOnly) {
+        lines.push({
+          label: `102L reusable totes`,
+          value: totes === 0 ? "0 (furniture only)" : `${totes} totes`,
+        });
+      }
 
       if (extraTrips > 0) {
         lines.push({
@@ -126,13 +197,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (PRICING.custom.basePrice !== null) {
         const extraDays = Math.max(0, days - PRICING.custom.includedDays);
         const regularExtraMax = Math.max(0, PRICING.discountAfterDays - PRICING.custom.includedDays);
-        const regularExtraDays = Math.min(extraDays, regularExtraMax);
         const discountedExtraDays = Math.max(0, extraDays - regularExtraMax);
-        const regularExtraCost = regularExtraDays * PRICING.extraDayFee;
-        const discountedExtraCost = discountedExtraDays * PRICING.discountedExtraDayFee;
-        const extraDayCost = regularExtraCost + discountedExtraCost;
+        const extraDayCost =
+          extraDays * PRICING.extraDayFee -
+          discountedExtraDays * (PRICING.extraDayFee - PRICING.discountedExtraDayFee);
         const toteRate = PRICING.custom.pricePerTote;
-        const toteCost = toteRate !== null ? totes * toteRate : 0;
+        const toteCost = !isTrailerOnly && toteRate !== null ? totes * toteRate : 0;
         const total = PRICING.custom.basePrice + toteCost + extraDayCost + extraTripCost;
         const customLines = [
           {
@@ -155,16 +225,18 @@ document.addEventListener("DOMContentLoaded", () => {
             isDiscount: true,
           });
         }
-        if (toteRate !== null && totes > 0) {
-          customLines.push({
-            label: `${totes} × 102L totes ($${toteRate}/tote)`,
-            value: `$${toteCost}`,
-          });
-        } else {
-          customLines.push({
-            label: `102L reusable totes`,
-            value: totes === 0 ? "0 (furniture only)" : `${totes} totes`,
-          });
+        if (!isTrailerOnly) {
+          if (toteRate !== null && totes > 0) {
+            customLines.push({
+              label: `${totes} × 102L totes ($${toteRate}/tote)`,
+              value: `$${toteCost}`,
+            });
+          } else {
+            customLines.push({
+              label: `102L reusable totes`,
+              value: totes === 0 ? "0 (furniture only)" : `${totes} totes`,
+            });
+          }
         }
         if (extraTrips > 0) {
           customLines.push({
@@ -173,18 +245,18 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
         const toteNote =
-          toteRate === null && totes > 0
+          !isTrailerOnly && toteRate === null && totes > 0
             ? " Any tote fee is confirmed before drop-off."
             : "";
         return {
           lines: customLines,
-          totalLabel: toteRate === null && totes > 0 ? "Estimated subtotal" : "Estimated total",
+          totalLabel: !isTrailerOnly && toteRate === null && totes > 0 ? "Estimated subtotal" : "Estimated total",
           totalText: `$${total}`,
           summaryText:
-            toteRate === null && totes > 0
+            !isTrailerOnly && toteRate === null && totes > 0
               ? `$${total} (trailer, days & hauls; ${totes} totes confirmed with quote)`
               : `$${total}`,
-          note: `Padlock, dolly & tie-down straps included.${toteNote}`,
+          note: `Padlock, dolly & tie-down straps included.${isTrailerOnly ? " No totes included." : ""}${toteNote}`,
         };
       }
 
@@ -241,6 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const syncCustomReadouts = () => {
+    const pkg = packageSelect?.value || "";
     const days = clampInput(customDaysInput, 1);
     const totes = clampInput(customTotesInput, 25);
     const extraTrips = clampInput(customExtraTripsInput, 0);
@@ -253,16 +326,25 @@ document.addEventListener("DOMContentLoaded", () => {
         extraTrips === 0
           ? "1 total pickup & drop-off"
           : `${totalTrips} total (${extraTrips} extra, +$${extraTrips * PRICING.extraTripFee})`;
-      customSummaryText.textContent = `${daysLabel} · ${totesLabel} · ${tripsLabel}`;
+
+      if (pkg === "Tote Rental Only") {
+        customSummaryText.textContent = `${totes} × 102L totes · ${daysLabel} (no trailer)`;
+      } else if (pkg === "Trailer Rental Only") {
+        customSummaryText.textContent = `${daysLabel} · Trailer only (no totes) · ${tripsLabel}`;
+      } else {
+        customSummaryText.textContent = `${daysLabel} · ${totesLabel} · ${tripsLabel}`;
+      }
     }
     renderEstimate();
   };
 
   const syncTripFields = () => {
-    const isCustom = packageSelect?.value === "Custom Package";
+    const pkg = packageSelect?.value || "";
     let showExtraHaul = false;
 
-    if (isCustom) {
+    if (pkg === "Tote Rental Only") {
+      showExtraHaul = false;
+    } else if (pkg === "Custom Package" || pkg === "Trailer Rental Only") {
       const extraTrips = Number(customExtraTripsInput?.value || 0);
       showExtraHaul = extraTrips > 0;
       if (secondTripHeading) {
@@ -290,12 +372,52 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const syncCustomPackageFields = () => {
-    const isCustom = packageSelect?.value === "Custom Package";
+    const pkg = packageSelect?.value || "";
+    const showBuilder = isBuilderMode(pkg);
+    const isBinsOnly = pkg === "Tote Rental Only";
+    const isTrailerOnly = pkg === "Trailer Rental Only";
+
     if (customPackageFields) {
-      customPackageFields.hidden = !isCustom;
+      customPackageFields.hidden = !showBuilder;
     }
     if (standardTripFieldset) {
-      standardTripFieldset.hidden = isCustom;
+      standardTripFieldset.hidden = showBuilder;
+    }
+    if (builderCardTotes) {
+      builderCardTotes.hidden = isTrailerOnly;
+    }
+    if (builderCardExtraTrips) {
+      builderCardExtraTrips.hidden = isBinsOnly;
+    }
+    if (builderGrid) {
+      builderGrid.classList.toggle("builder-grid-2", isBinsOnly || isTrailerOnly);
+    }
+    if (builderHeading) {
+      builderHeading.textContent = isBinsOnly
+        ? "Configure tote rental"
+        : isTrailerOnly
+        ? "Configure trailer rental"
+        : "Build your custom package";
+    }
+    if (customDaysInput) {
+      customDaysInput.max = "30";
+    }
+    if (builderDaysHint) {
+      builderDaysHint.textContent = isBinsOnly
+        ? "Up to 10 days · +10%/day after 10"
+        : "$199 day 1 · $79/day · $39/day (6+)";
+    }
+    if (builderTotesHint) {
+      builderTotesHint.textContent = isBinsOnly
+        ? "$4/tote (0–59) · $3/tote (60+)"
+        : "$4/tote · 0 = furniture only";
+    }
+    if (builderNote) {
+      builderNote.innerHTML = isBinsOnly
+        ? "Totes only &mdash; <strong>no trailer included</strong>. Up to <strong>10 days</strong> included; <strong>+10%/day</strong> after 10 days."
+        : isTrailerOnly
+        ? "Trailer only &mdash; <strong>no totes included</strong>. Padlock, moving dolly &amp; tie-down straps included."
+        : "Every package includes a <strong>padlock, moving dolly &amp; tie-down straps</strong>. We&rsquo;ll confirm your custom flat-rate quote before drop-off.";
     }
     syncCustomReadouts();
     syncTripFields();
@@ -351,7 +473,9 @@ document.addEventListener("DOMContentLoaded", () => {
         bookSection.scrollIntoView({ behavior: "smooth" });
         setTimeout(() => {
           const focusTarget =
-            chosen === "Custom Package"
+            chosen === "Tote Rental Only"
+              ? document.getElementById("custom-totes")
+              : chosen === "Custom Package" || chosen === "Trailer Rental Only"
               ? document.getElementById("custom-days")
               : document.getElementById("name");
           if (focusTarget) focusTarget.focus({ preventScroll: true });
@@ -444,12 +568,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const formData = new FormData(form);
       const data = Object.fromEntries(formData.entries());
-      const isCustomPackage = data.package === "Custom Package";
-      const extraTripsCount = isCustomPackage ? Number(data.customExtraTrips || 0) : 0;
-      const isTwoTrips = !isCustomPackage && data.trips === "2 pickups & drop-offs";
-      const hasExtraHaul = isCustomPackage ? extraTripsCount > 0 : isTwoTrips;
+      const pkg = data.package;
+      const isCustomPackage = pkg === "Custom Package";
+      const isBinsOnly = pkg === "Tote Rental Only";
+      const isTrailerOnly = pkg === "Trailer Rental Only";
+      const usesTripStepper = isCustomPackage || isTrailerOnly;
+      const extraTripsCount = usesTripStepper ? Number(data.customExtraTrips || 0) : 0;
+      const isTwoTrips = !isBuilderMode(pkg) && data.trips === "2 pickups & drop-offs";
+      const hasExtraHaul = usesTripStepper ? extraTripsCount > 0 : isTwoTrips;
       const est = computeEstimate();
-      const tripsSummary = isCustomPackage
+      const tripsSummary = isBinsOnly
+        ? "None (totes only)"
+        : usesTripStepper
         ? `${1 + extraTripsCount} total (${extraTripsCount} additional)`
         : isTwoTrips
         ? `2 pickups & drop-offs (+$${PRICING.extraTripFee})`
@@ -462,11 +592,13 @@ document.addEventListener("DOMContentLoaded", () => {
         Name: data.name,
         Phone: data.phone,
         Email: data.email,
-        Package: data.package,
-        ...(isCustomPackage
+        Package: pkg,
+        ...(isBuilderMode(pkg)
           ? {
               "Rental Days": String(data.customDays || 1),
-              "102L Totes": String(Number(data.customTotes || 0)),
+              ...(!isTrailerOnly
+                ? { "102L Totes": String(Number(data.customTotes || 0)) }
+                : {}),
             }
           : {}),
         "Pickups & Drop-Offs": tripsSummary,

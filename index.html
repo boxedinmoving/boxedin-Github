@@ -409,6 +409,49 @@
               Choose 3+ BR Home
             </button>
           </article>
+
+          <article class="price-card price-card-standalone reveal" aria-label="Standalone rental options">
+            <div class="standalone-slot">
+              <div class="standalone-slot-head">
+                <span class="custom-package-tag">Standalone</span>
+                <h3>Tote Rental Only</h3>
+                <p class="price-desc">102L NSF-certified totes, up to 10 days &mdash; no trailer.</p>
+              </div>
+              <div class="standalone-slot-price">
+                <span class="price-from">from</span>
+                <span class="price-currency">$</span>3
+                <span class="price-unit">/ tote</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm btn-block select-package"
+                data-package="Tote Rental Only"
+              >
+                Choose Tote Only
+              </button>
+            </div>
+
+            <div class="standalone-divider" aria-hidden="true"></div>
+
+            <div class="standalone-slot">
+              <div class="standalone-slot-head">
+                <span class="custom-package-tag">Standalone</span>
+                <h3>Trailer Rental Only</h3>
+                <p class="price-desc">Enclosed trailer &amp; Medicine Hat haul &mdash; no totes.</p>
+              </div>
+              <div class="standalone-slot-price">
+                <span class="price-currency">$</span>199
+                <span class="price-unit">/ day 1</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm btn-block select-package"
+                data-package="Trailer Rental Only"
+              >
+                Choose Trailer Only
+              </button>
+            </div>
+          </article>
         </div>
 
         <div class="custom-package-banner reveal">
@@ -483,16 +526,18 @@
                 <option value="Studio / 1-BR ($349)">Studio / 1-BR ($349 &mdash; 20 × 102L totes)</option>
                 <option value="2-BR Home ($449)">2-BR Home ($449 &mdash; 35 × 102L totes)</option>
                 <option value="3+ BR Home ($549)">3+ BR Home ($549 &mdash; 50 × 102L totes)</option>
+                <option value="Tote Rental Only">Tote Rental Only (from $3/tote &mdash; no trailer)</option>
+                <option value="Trailer Rental Only">Trailer Rental Only ($199 day 1 &mdash; no totes)</option>
                 <option value="Custom Package">Custom Package &mdash; build your own</option>
               </select>
               <span class="field-error" data-error-for="package"></span>
             </div>
 
             <div class="custom-package-fields" id="custom-package-fields" hidden>
-              <p class="second-trip-heading">Build your custom package</p>
+              <p class="second-trip-heading" id="builder-heading">Build your custom package</p>
 
-              <div class="builder-grid">
-                <div class="builder-card">
+              <div class="builder-grid" id="builder-grid">
+                <div class="builder-card" id="builder-card-days">
                   <label for="custom-days" class="builder-label">Rental days</label>
                   <div class="stepper">
                     <button type="button" class="stepper-btn" data-step-target="custom-days" data-step="-1" aria-label="Decrease rental days">&minus;</button>
@@ -507,10 +552,10 @@
                     />
                     <button type="button" class="stepper-btn" data-step-target="custom-days" data-step="1" aria-label="Increase rental days">+</button>
                   </div>
-                  <span class="builder-hint">$199 day 1 &middot; $79/day &middot; $39/day (6+)</span>
+                  <span class="builder-hint" id="builder-days-hint">$199 day 1 &middot; $79/day &middot; $39/day (6+)</span>
                 </div>
 
-                <div class="builder-card">
+                <div class="builder-card" id="builder-card-totes">
                   <label for="custom-totes" class="builder-label">102L totes</label>
                   <div class="stepper">
                     <button type="button" class="stepper-btn" data-step-target="custom-totes" data-step="-5" aria-label="Decrease number of totes">&minus;</button>
@@ -526,10 +571,10 @@
                     />
                     <button type="button" class="stepper-btn" data-step-target="custom-totes" data-step="5" aria-label="Increase number of totes">+</button>
                   </div>
-                  <span class="builder-hint">$4/tote &middot; 0 = furniture only</span>
+                  <span class="builder-hint" id="builder-totes-hint">$4/tote &middot; 0 = furniture only</span>
                 </div>
 
-                <div class="builder-card">
+                <div class="builder-card" id="builder-card-extra-trips">
                   <label for="custom-extra-trips" class="builder-label">Extra pickups &amp; drop-offs</label>
                   <div class="stepper">
                     <button type="button" class="stepper-btn" data-step-target="custom-extra-trips" data-step="-1" aria-label="Decrease additional pickups and drop-offs">&minus;</button>
@@ -552,7 +597,7 @@
                 <strong>Your build:</strong> <span id="custom-summary-text">1 day &middot; 25 &times; 102L totes &middot; 1 total pickup &amp; drop-off</span>
               </div>
 
-              <p class="second-trip-note">
+              <p class="second-trip-note" id="builder-note">
                 Every package includes a <strong>padlock, moving dolly &amp; tie-down straps</strong>. We&rsquo;ll confirm your custom flat-rate quote before drop-off.
               </p>
             </div>

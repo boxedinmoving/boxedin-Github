@@ -675,8 +675,8 @@ textarea {
 
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
   align-items: stretch;
 }
 
@@ -782,6 +782,59 @@ textarea {
   height: 8px;
   border-radius: 2px;
   background-color: var(--accent);
+}
+
+.price-card-standalone {
+  padding: 1.5rem 1.4rem;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.standalone-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.standalone-slot-head h3 {
+  font-size: 1.22rem;
+  margin-bottom: 0.25rem;
+}
+
+.standalone-slot-head .custom-package-tag {
+  margin-bottom: 0.2rem;
+}
+
+.standalone-slot-price {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  white-space: nowrap;
+  margin-top: auto;
+}
+
+.standalone-divider {
+  height: 1px;
+  background-color: var(--border);
+  width: 100%;
+}
+
+.price-from {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-subtle);
+  letter-spacing: 0;
+  margin-right: 0.3rem;
+}
+
+.builder-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .custom-package-banner {
@@ -1534,6 +1587,12 @@ textarea {
    Responsive Breakpoints
    ========================================================================== */
 
+@media (max-width: 1080px) {
+  .pricing-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 980px) {
   .hero-grid,
   .feature-split,
@@ -1595,7 +1654,8 @@ textarea {
   .feature-list,
   .form-row-2,
   .trip-options,
-  .builder-grid {
+  .builder-grid,
+  .builder-grid-2 {
     grid-template-columns: 1fr;
   }
 
