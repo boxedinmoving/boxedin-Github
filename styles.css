@@ -837,6 +837,10 @@ textarea {
   grid-template-columns: repeat(2, 1fr);
 }
 
+.builder-grid-1 {
+  grid-template-columns: 1fr;
+}
+
 .custom-package-banner {
   margin-top: 1.5rem;
   background-color: var(--surface);
@@ -1070,7 +1074,29 @@ textarea {
 .booking-info > p:not(.section-tag) {
   color: var(--ink-muted);
   font-size: 1.02rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.service-area-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink) !important;
+  margin-bottom: 0 !important;
+}
+
+.service-area-line svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .contact-card {
@@ -1127,6 +1153,10 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
+}
+
+.form-row-single {
+  grid-template-columns: 1fr;
 }
 
 .field {
